@@ -96,6 +96,36 @@ class Products(models.Model):
         managed = False
         db_table = 'products'
 
+    @property
+    def count(self):
+        total = Stockitems.objects.filter(
+            productname=self.productnameid_id,
+            productionid=self.productionid_id,
+        ).aggregate(total=models.Sum('countorders'))['total']
+        return total or 0
+
+    @property
+    def count_as_word(self):
+        if self.count > 5:
+            return "Много"
+        return "Мало"
+
+    @property
+    def bg_color(self):
+        if self.count <= 3:
+            return "#FFC5AD"
+        return ""
+
+    @property
+    def discounted_price(self):
+        if Orders.objects.filter(
+                productnameid=self.productnameid_id,
+                orderdetailsid__data__range=("2027-05-01", "2027-05-31"),
+        ).exists():
+            return self.price or 0
+        discounted = (self.price or 0) * 0.75
+        return f"{discounted:.2f}"
+
 
 class Roles(models.Model):
     roleid = models.AutoField(db_column='RoleID', primary_key=True)  # Field name made lowercase.
