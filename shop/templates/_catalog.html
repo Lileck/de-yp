@@ -1,0 +1,25 @@
+{% load static %}
+{% for product in products %}
+
+    <div class="product-card {% if product.count <= 3 %}low-stock{% endif %}">
+        <div>
+            <img class="product-img" src="{% if product.img %}{% static product.img %}{% else %}{% static 'picture.png' %}{% endif %}" alt="{{ product.productnameid.productname }}">
+        </div>
+        <div class="product-info">
+            <div class="product-title">
+                <a href="/product/{{ product.productid }}/" style="color: #24684D; text-decoration: underline; cursor: pointer;">
+    {{ product.productionid.production }} | {{ product.productnameid.productname }}</a>
+
+            </div>
+            <div>Категория: {{ product.categoryid.category }}</div>
+            <div>Количество: {{ product.count }} ({{ product.count_as_word }})</div>
+            <div>Материал: {{ product.materialid.material }}</div>
+        </div>
+<div style="margin-left: auto; margin-top: auto; margin-bottom: auto; text-align: right;">
+    <div><b>Цена: {{ product.price }} ₽</b></div>
+    <div><b>Цена со скидкой: {{ product.discounted_price }} ₽</b></div>
+</div>
+    </div>
+{% empty %}
+    <div style="padding: 20px; font-weight: bold; color: #24684D;">Товаров, соответствующих условиям поиска, нет</div>
+{% endfor %}

@@ -1,0 +1,157 @@
+
+{% load static %}
+<div style="background-color: #E5F1EA; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #24684D;">
+    <div style="display: flex; align-items: center;">
+        <a href="{% url 'home' %}"><img src="{% static 'logo.png' %}" alt="Тропа" style="height: 60px; width: auto;"></a>
+    </div>
+    <div style="display: flex; align-items: center; gap: 15px;">
+        {% if request.session.user_login %}
+    <span style="font-weight: bold; color: #333;">
+        {{ request.session.user_fio }}
+    </span>
+    <a href="{% url 'logout' %}" style="background-color: #24684D; color: white; padding: 8px 16px; text-decoration: none; border-radius: 4px; font-weight: bold;">Выйти</a>
+{% else %}
+    <a href="{% url 'login' %}" style="background-color: #24684D; color: white; padding: 8px 16px; text-decoration: none; border-radius: 4px; font-weight: bold;">Войти</a>
+{% endif %}
+    </div>
+</div>
+
+<style>
+
+    .cart-container {
+        max-width: 900px;
+        margin: 20px auto;
+        padding: 0 20px;
+    }
+    .cart-item {
+        display: flex;
+        border: 1px solid #24684D;
+        margin-bottom: 15px;
+        padding: 15px;
+        background-color: #FFFFFF;
+        align-items: center;
+        border-radius: 4px;
+    }
+    .cart-img {
+        width: 100px;
+        height: 100px;
+        object-fit: contain;
+        margin-right: 20px;
+        background-color: #E5F1EA;
+        padding: 5px;
+        border-radius: 4px;
+    }
+    .cart-info {
+        flex: 1;
+    }
+    .cart-title {
+        font-size: 18px;
+        font-weight: bold;
+        color: #24684D;
+        margin-bottom: 5px;
+    }
+    .cart-price {
+        text-align: right;
+        font-size: 18px;
+        font-weight: bold;
+        color: #24684D;
+        min-width: 150px;
+    }
+    .cart-total {
+        text-align: right;
+        font-size: 22px;
+        font-weight: bold;
+        margin: 20px 0;
+        padding: 15px;
+        background-color: #E5F1EA;
+        border-radius: 4px;
+        border: 1px solid #24684D;
+    }
+    .cart-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 15px;
+        margin-top: 20px;
+    }
+    .btn-confirm {
+        background-color: #24684D;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: bold;
+    }
+    .btn-cancel {
+        background-color: #8B0000;
+        color: white;
+        padding: 10px 20px;
+        text-decoration: none;
+        border-radius: 4px;
+        font-size: 16px;
+        font-weight: bold;
+        display: inline-block;
+    }
+    .empty-cart {
+        text-align: center;
+        padding: 50px;
+        font-size: 20px;
+        color: #24684D;
+        background-color: #E5F1EA;
+        border-radius: 4px;
+    }
+</style>
+{% if messages %}
+    {% for message in messages %}
+        <div style="padding: 10px; margin: 10px 30px; background-color: #E5F1EA; border: 1px solid #24684D; color: #24684D;">
+            {{ message }}
+        </div>
+    {% endfor %}
+{% endif %}
+<div class="cart-container">
+    <h1 style="color: #24684D; margin-bottom: 20px;">Ваша корзина</h1>
+
+    {% for item in items %}
+        <div class="cart-item">
+            <img class="cart-img" src="{% if item.product.img %}{% static item.product.img %}{% else %}{% static 'picture.png' %}{% endif %}">
+
+            <div class="cart-info">
+                <div class="cart-title">
+                    {{ item.product.productionid.production }} | {{ item.product.productnameid.productname }}
+                </div>
+                <div style="color: #555; margin-bottom: 5px;">Исполнение: {{ item.si.ispolnenieid.ispolnenie }}</div>
+                <div style="color: #555;">Количество в корзине: <b>{{ item.count }} шт.</b></div>
+            </div>
+
+            <div class="cart-price">
+                {{ item.sum }} ₽
+            </div>
+        </div>
+    {% empty %}
+        <div class="empty-cart">
+            Ваша корзина пуста. Добавьте товары из каталога!
+        </div>
+    {% endfor %}
+
+    {% if items %}
+        <div class="cart-total">
+            Итого: {{ total }} ₽
+        </div>
+
+        <div class="cart-actions">
+            <a href="{% url 'home' %}" style="text-decoration: none; color: #24684D; margin-top: auto; margin-bottom: auto; font-weight: bold;">← Продолжить покупки</a>
+
+            <form method="post" action="{% url 'confirm' %}" style="margin: 0;">
+                {% csrf_token %}
+                <button type="submit" class="btn-confirm">Подтвердить заказ</button>
+            </form>
+
+            <a href="{% url 'cancel' %}" class="btn-cancel">Очистить</a>
+        </div>
+    {% else %}
+        <div style="text-align: center; margin-top: 20px;">
+            <a href="{% url 'home' %}" style="color: #24684D; font-weight: bold; font-size: 18px;">← Вернуться в каталог</a>
+        </div>
+    {% endif %}
+</div>

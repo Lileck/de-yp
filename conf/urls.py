@@ -16,9 +16,16 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
-from shop.views import home_view
+from shop.views import home_view, login_view, logout_view, product_detail, cancel_order, cart_view, add_to_cart, confirm_order
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', home_view, name='home'),
+    path('login/', login_view, name='login'),
+    path('logout/', logout_view, name='logout'),
+    path("product/<int:pk>/", product_detail, name='product_detail'),
+    path("cart/", cart_view, name="cart"),
+    path('cart/cancel/', cancel_order, name="cancel"),
+    path('cart/add/', add_to_cart, name="add"),
+    path('cart/confirm/', confirm_order, name="confirm")
 ]

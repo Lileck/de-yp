@@ -1,0 +1,16 @@
+{% block content %}
+    <h1>Вход в систему</h1>
+    
+    {% if errors %}
+        <div style="color: #FF0000; margin-bottom: 15px; font-weight: bold;">
+            {{ errors }}
+        </div>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+        <label>Введите логин:</label><br>
+        <input type="text" name="username" placeholder="Например: m.belov" required>
+        <button type="submit" class="btn">Войти</button>
+    </form>
+{% endblock %}

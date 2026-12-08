@@ -1,0 +1,55 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ product.productnameid.productname }} — Тропа</title>
+    <style>
+        * { font-family: Arial; }
+    </style>
+</head>
+<body>
+<div style="background-color: #E5F1EA; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #24684D;">
+    <div style="display: flex; align-items: center;">
+        <a href="{% url 'home' %}"><img src="{% static 'logo.png' %}" alt="Тропа" style="height: 60px; width: auto;"></a>
+    </div>
+    <div style="display: flex; align-items: center; gap: 15px;">
+       {% if request.session.user_login %}
+    <span style="font-weight: bold; color: #333;">
+        {{ request.session.user_fio }}
+    </span>
+    <a href="{% url 'logout' %}" style="background-color: #24684D; color: white; padding: 8px 16px; text-decoration: none; border-radius: 4px; font-weight: bold;">Выйти</a>
+{% else %}
+    <a href="{% url 'login' %}" style="background-color: #24684D; color: white; padding: 8px 16px; text-decoration: none; border-radius: 4px; font-weight: bold;">Войти</a>
+{% endif %}
+        <a href="{% url 'cart' %}" style="background-color: #24684D; color: white; padding: 8px 16px; text-decoration: none; border-radius: 4px; font-weight: bold;">Корзина</a>
+    </div>
+</div>
+<h1>{{ product.productionid.production }} | {{ product.productnameid.productname }}</h1>
+    <img src="{% if product.img %}{% static product.img %}{% else %}{% static 'picture.png' %}{% endif %}" width="300">
+    <p>Категория: {{ product.categoryid.category }}</p>
+    <p>Материал: {{ product.materialid.material }}</p>
+    <p>Описание: {{ product.description }}</p>
+    <p><b>Цена со скидкой: {{ product.discounted_price }} ₽</b></p>
+
+    {% if request.session.user_login %}
+    <form method="POST" action="{% url 'add' %}">
+        {% csrf_token %}
+        <select name="si_id" required>
+            {% for item in stock_items %}
+            <option value="{{ item.stockitemsid }}" {% if item.countorders == 0 %}disabled{% endif %}>
+                    {{ item.ispolnenieid.ispolnenie }} (В наличии: {{ item.countorders }})
+                </option>
+            {% endfor %}
+        </select>
+        <button type="submit">Добавить в корзину</button>
+    </form>
+    {% else %}
+        <p style="color: #8B0000; font-weight: bold;">
+            Для добавления в корзину необходимо <a href="{% url 'login' %}" style="color: #24684D;">войти</a>.
+        </p>
+    {% endif %}
+
+    <a href="{% url 'home' %}" style="display: inline-block; margin-top: 20px; color: #24684D; font-weight: bold; text-decoration: none;">← Назад в каталог</a>
+</body>
+</html>
