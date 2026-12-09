@@ -112,15 +112,20 @@ def cart_view(request):
 def confirm_order(request):
     cart = request.session.get('cart', {})
     user_id = request.session.get('user_id')
+    draft_order_id = request.session.get('draft_order_id')
     if not user_id:
         messages.error(request, "Для оформления заказа необходимо войти в систему.")
         return redirect("login")
     if request.method == 'POST' and cart:
-        order = Orderdetails.objects.create(
-            data="2027-06-01 00:00:00",
-            userid_id=user_id,
-            number=Orderdetails.objects.count() + 1
-        )
+        if draft_order_id:
+            order = Orderdetails.objects.filter(orderdetailsid=draft_order_id).first()
+            del request.session['draft_order_id']
+        else:
+            order = Orderdetails.objects.create(
+                data="2027-06-01 00:00:00",
+                userid_id=user_id,
+                number=Orderdetails.objects.last().orderdetailsid + 1
+            )
 
         for si_id, cart_count in cart.items():
             si = Stockitems.objects.filter(stockitemsid=si_id).first()
@@ -146,3 +151,97 @@ def confirm_order(request):
 def cancel_order(request):
     request.session["cart"] = {}
     return redirect("home")
+
+
+def orders_list(request):
+    user_role = request.session.get('user_role')
+    if user_role not in ['Администратор', 'Менеджер']:
+        messages.error(request, "Доступ запрещен. Только для Менеджера и Администратора.")
+        return redirect("home")
+
+    orders = Orderdetails.objects.all().order_by('-orderdetailsid')
+    orders_data = []
+    for order in orders:
+        items = Orders.objects.filter(orderdetailsid=order)
+        total_sum = sum(
+            float(item.quantity) * float(item.oneprice) for item in items if item.quantity and item.oneprice)
+        orders_data.append({
+            'id': order.orderdetailsid,
+            'number': order.number,
+            'date': order.data,
+            'user': order.userid,
+            'total': total_sum,
+            'items_count': items.count()
+        })
+
+    return render(request, 'orders_list.html', {'orders': orders_data})
+def order_detail(request, order_id):
+    order = Orderdetails.objects.filter(orderdetailsid=order_id).first()
+    items = Orders.objects.filter(orderdetailsid=order)
+    total = sum(float(i.quantity) * float(i.oneprice) for i in items)
+    return render(request, 'order_detail.html', {'order': order, 'items': items, 'total': total})
+
+
+def order_delete(request, order_id):
+    order = Orderdetails.objects.filter(orderdetailsid=order_id).first()
+    if order:
+        items = Orders.objects.filter(orderdetailsid=order)
+        for item in items:
+            si = Stockitems.objects.filter(
+                productname=item.productnameid.productnameid,
+                ispolnenieid=item.ispolnenieid
+            ).first()
+            if si:
+                si.countorders += item.quantity
+                si.save()
+
+        Orders.objects.filter(orderdetailsid=order).delete()
+        order.delete()
+
+    return redirect("orders_list")
+
+
+def order_update_date(request, order_id):
+    if request.session.get('user_role') != 'Администратор':
+        return redirect("orders_list")
+
+    order = Orderdetails.objects.filter(orderdetailsid=order_id).first()
+    if request.method == "POST":
+        new_date = request.POST.get("date")
+        if new_date:
+            order.data = new_date + " 00:00:00"
+            order.save()
+            messages.success(request, "Дата заказа успешно изменена!")
+            return redirect("order_detail", order_id=order_id)
+
+    return redirect("order_detail", order_id=order_id)
+
+
+def order_add(request):
+    if request.session.get('user_role') not in ['Администратор', 'Менеджер']:
+        return redirect("home")
+
+    if request.method == "POST":
+        user_id = request.POST.get("user_id")
+        order = Orderdetails.objects.create(
+            data="2027-06-01 00:00:00",
+            userid_id=user_id,
+            number=Orderdetails.objects.last().orderdetailsid + 1
+        )
+        request.session['draft_order_id'] = order.orderdetailsid
+        return redirect("home")
+    users = Users.objects.all()
+    return render(request, "order_add.html", {"users": users})
+def order_item_delete(request, item_id):
+    if request.session.get('user_role') != 'Администратор':
+        return redirect("orders_list")
+
+    item = Orders.objects.filter(orderid=item_id).first()
+    if item:
+        order_id = item.orderdetailsid.orderdetailsid
+        si = Stockitems.objects.filter(productname=item.productnameid.productnameid, ispolnenieid=item.ispolnenieid).first()
+        if si:
+            si.countorders += item.quantity
+            si.save()
+        item.delete()
+    return redirect("order_detail", order_id=order_id)

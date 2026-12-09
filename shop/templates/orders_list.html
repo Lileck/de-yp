@@ -1,0 +1,70 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Список заказов — Тропа</title>
+    <style>
+        * { font-family: Arial; }
+    </style>
+</head>
+<body>
+<div style="background-color: #E5F1EA; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #24684D;">
+    <div style="display: flex; align-items: center;">
+        <a href="{% url 'home' %}"><img src="{% static 'logo.png' %}" alt="Тропа" style="height: 60px; width: auto;"></a>
+    </div>
+    <div style="display: flex; align-items: center; gap: 15px;">
+        <span style="font-weight: bold; color: #333;">{{ request.session.user_fio }} ({{ request.session.user_role }})</span>
+        <a href="{% url 'logout' %}" style="background-color: #24684D; color: white; padding: 8px 16px; text-decoration: none; border-radius: 4px; font-weight: bold;">Выйти</a>
+    </div>
+</div>
+
+<div style="padding: 20px 30px; max-width: 1100px; margin: 0 auto;">
+    <h1 style="color: #24684D;">Все заказы</h1>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div style="padding: 10px; margin-bottom: 10px; background-color: #E5F1EA; border: 1px solid #24684D; color: #24684D;">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+    <a href="{% url 'order_add' %}" style="display: inline-block; background-color: #24684D; color: white; padding: 10px 20px; text-decoration: none; border-radius: 4px; margin-bottom: 20px; font-weight: bold;">+ Добавить заказ</a>
+
+    <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
+        <tr style="background-color: #24684D; color: white;">
+            <th style="padding: 10px;">Номер</th>
+            <th style="padding: 10px;">Дата</th>
+            <th style="padding: 10px;">Клиент (ФИО)</th>
+            <th style="padding: 10px;">Позиций</th>
+            <th style="padding: 10px;">Сумма</th>
+            <th style="padding: 10px;">Действия</th>
+        </tr>
+        {% for order in orders %}
+        <tr style="border-bottom: 1px solid #ddd;">
+            <td style="padding: 10px;">{{ order.number }}</td>
+            <td style="padding: 10px;">{{ order.date|slice:":10" }}</td>
+            <td style="padding: 10px;">
+                {{ order.user.firstname }} {{ order.user.name }} {{ order.user.lastname }}
+            </td>
+            <td style="padding: 10px;">{{ order.items_count }}</td>
+            <td style="padding: 10px;"><b>{{ order.total }} ₽</b></td>
+            <td style="padding: 10px;">
+                <a href="{% url 'order_detail' order.id %}" style="color: #24684D; font-weight: bold;">Просмотр</a>
+                  <a href="{% url 'order_delete' order.id %}" style="color: #8B0000; font-weight: bold; margin-left: 10px;"
+                  onclick="return confirm('Вы уверены, что хотите удалить заказ? Остатки вернутся на склад.')">Удалить</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="6" style="padding: 20px; text-align: center;">Заказов пока нет.</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <br>
+    <a href="{% url 'home' %}" style="display: inline-block; color: #24684D; font-weight: bold; text-decoration: none;">← Назад в каталог</a>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Новый заказ</title>
+</head>
+<body>
+<h1>Создать новый заказ</h1>
+    <form method="POST">
+        {% csrf_token %}
+        <label>Выберите клиента:</label>
+        <select name="user_id" required>
+            {% for user in users %}
+                <option value="{{ user.userid }}"> {{ user.firstname }} {{ user.name }} {{ user.lastname }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit">Создать заказ</button>
+    </form>
+    <br>
+    <a href="{% url 'orders_list' %}">Назад к заказам</a>
+</body>
+</html>

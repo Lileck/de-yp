@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Заказ</title>
+</head>
+<body>
+ <h1>Заказ №{{ order.number }}</h1>
+    <p>Дата: {{ order.data }}</p>
+ {% if request.session.user_role == 'Администратор' %}
+<form method="POST" action="{% url 'order_update_date' order.orderdetailsid %}" style="margin-top: 10px;">
+    {% csrf_token %}
+    <label>Изменить дату заказа:</label>
+    <input type="date" name="date" value="{{ order.data|slice:':10' }}" required>
+    <button type="submit" style="background-color: #24684D; color: white; padding: 5px 10px; border: none; cursor: pointer;">Сохранить</button>
+</form>
+{% endif %}
+    <p>Клиент:  {{ order.userid.firstname }} {{ order.userid.name }} {{ order.userid.lastname }}</p>
+
+    <table border="1">
+        <tr>
+            <th>Товар</th>
+            <th>Исполнение</th>
+            <th>Кол-во</th>
+            <th>Цена</th>
+            <th>Действия</th>
+        </tr>
+        {% for item in items %}
+        <tr>
+            <td>{{ item.productnameid.productname }}</td>
+            <td>{{ item.ispolnenieid.ispolnenie }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>{{ item.oneprice }}</td>
+            <td>
+    {% if request.session.user_role == 'Администратор' or request.session.user_role == 'администратор' %}
+        <a href="{% url 'order_item_delete' item.orderid %}" onclick="return confirm('Удалить?')" style="color: #8B0000;">Удалить</a>
+    {% endif %}
+</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <h3>Итого: {{ total }} руб.</h3>
+
+    <a href="{% url 'orders_list' %}">Назад к списку</a>
+</body>
+</html>
